@@ -64,3 +64,21 @@ Stop and remove:
 podman stop asciidoc-converter
 podman rm asciidoc-converter
 ```
+
+## Docker Development (live reload)
+
+Use `Dockerfile.dev` to mount the host directory into the container. Code changes on the host are reflected immediately — `rerun` restarts the server on each save.
+
+```sh
+podman build -f Dockerfile.dev -t asciidoc-converter-dev .
+podman run --rm -v "$(pwd):/app" -p 8080:8080 asciidoc-converter-dev
+```
+
+Or with Docker:
+
+```sh
+docker build -f Dockerfile.dev -t asciidoc-converter-dev .
+docker run --rm -v "$(pwd):/app" -p 8080:8080 asciidoc-converter-dev
+```
+
+Then open http://localhost:8080. Edit any file in `views/`, `public/`, or `app.rb` — the server restarts automatically.
