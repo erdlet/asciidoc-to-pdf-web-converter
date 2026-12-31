@@ -1,6 +1,6 @@
 # AsciiDoc Converter
 
-A web service for converting AsciiDoc, built with Ruby 4, Sinatra, and ERB.
+A simple web service for converting AsciiDoc, built with Ruby 4, Sinatra, and ERB.
 
 ## Requirements
 
@@ -13,13 +13,13 @@ mise install
 bundle install
 ```
 
-## Run
+## Run on local machine
 
 ```sh
 bundle exec rackup
 ```
 
-Then open http://localhost:9292
+Then open http://localhost:9292.
 
 ## Development
 
@@ -46,7 +46,7 @@ docker build -t asciidoc-converter .
 docker run -p 8080:8080 asciidoc-converter
 ```
 
-Then open http://localhost:8080
+Then open http://localhost:8080.
 
 ## Podman
 

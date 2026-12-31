@@ -10,6 +10,24 @@ set :public_folder, File.join(settings.root, "public")
 PDF_DIR = File.join(settings.root, "tmp", "pdfs")
 FileUtils.mkdir_p(PDF_DIR)
 
+# Streams a file as the response body and deletes it from disk once the
+# download completed. If streaming aborts (e.g. client disconnects), the
+# file is kept so the download can be retried.
+class DeleteAfterDownload
+  def initialize(path)
+    @path = path
+  end
+
+  def each
+    File.open(@path, "rb") do |file|
+      while (chunk = file.read(16 * 1024))
+        yield chunk
+      end
+    end
+    FileUtils.rm_f(@path)
+  end
+end
+
 get "/" do
   @title = "AsciiDoc Converter"
   erb :index
@@ -56,5 +74,8 @@ get "/download/:token" do
   pdf_path = File.join(PDF_DIR, "#{token}.pdf")
   halt 404, "Not found" unless File.exist?(pdf_path)
 
-  send_file pdf_path, filename: "#{token}.pdf", type: "application/pdf"
+  content_type "application/pdf"
+  attachment "#{token}.pdf"
+
+  DeleteAfterDownload.new(pdf_path)
 end

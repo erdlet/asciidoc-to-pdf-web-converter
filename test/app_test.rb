@@ -63,4 +63,32 @@ class AppTest < Minitest::Test
   ensure
     FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
   end
+
+  def test_download_deletes_pdf_after_successful_download
+    token = nil
+
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "test.adoc")
+      File.write(path, "= Test Document\n\nHello *world*")
+
+      post "/upload", file: Rack::Test::UploadedFile.new(path, "text/plain")
+      token = last_response.body[%r{/download/([\w-]+)}, 1]
+      refute_nil token, "Expected a download link in the response"
+    end
+
+    pdf_path = File.join(PDF_DIR, "#{token}.pdf")
+    assert File.exist?(pdf_path), "Expected the PDF to exist before download"
+
+    get "/download/#{token}"
+
+    assert last_response.ok?
+    assert_includes last_response.content_type, "application/pdf"
+    assert_equal "%PDF", last_response.body[0..3]
+    refute File.exist?(pdf_path), "Expected the PDF to be deleted after download"
+
+    get "/download/#{token}"
+    assert_equal 404, last_response.status, "Expected a second download to 404 after deletion"
+  ensure
+    FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
+  end
 end

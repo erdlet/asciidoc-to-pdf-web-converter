@@ -63,6 +63,11 @@ button:hover,
   color: #cc0000;
 }
 
+.hint {
+  color: #666;
+  font-size: 0.9rem;
+}
+
 pre {
   background-color: #f5f5f5;
   border: 1px solid #ddd;
@@ -102,5 +107,9 @@ pre {
 
   .error {
     color: #ff6666;
+  }
+
+  .hint {
+    color: #999;
   }
 }
