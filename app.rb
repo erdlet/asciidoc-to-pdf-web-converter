@@ -16,14 +16,15 @@ get "/" do
 end
 
 post "/upload" do
-  unless params[:file] && params[:file][:tempfile]
+  file = params[:file]
+  unless file.is_a?(Hash) && file[:tempfile]
     @error = "Please select a file to upload."
     @title = "AsciiDoc Converter"
     return erb :index
   end
 
-  @filename = params[:file][:filename]
-  @content = params[:file][:tempfile].read
+  @filename = file[:filename]
+  @content = file[:tempfile].read
 
   # Unique, traversal-safe base name derived from the original filename
   safe_name = File.basename(@filename, ".*").gsub(/[^\w\-]/, "_")

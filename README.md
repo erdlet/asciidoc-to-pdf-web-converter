@@ -29,6 +29,14 @@ Auto-reload on file changes:
 bundle exec rerun rackup
 ```
 
+## Tests
+
+Run the test suite (minitest + rack-test):
+
+```sh
+bundle exec ruby test/app_test.rb
+```
+
 ## Docker
 
 Build and run the container:

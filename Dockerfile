@@ -3,9 +3,9 @@ FROM ruby:4.0.6
 WORKDIR /app
 
 # Install dependencies first for better layer caching.
-# Skip the development group (rerun) — not needed in production.
+# Skip the development and test groups — not needed in production.
 COPY Gemfile Gemfile.lock ./
-RUN bundle config set --local without 'development' && \
+RUN bundle config set --local without 'development test' && \
     bundle install
 
 # Copy application code

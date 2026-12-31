@@ -1,0 +1,66 @@
+ENV["RACK_ENV"] = "test"
+
+require "minitest/autorun"
+require "rack/test"
+require "tmpdir"
+require_relative "../app"
+
+class AppTest < Minitest::Test
+  include Rack::Test::Methods
+
+  def app
+    Sinatra::Application
+  end
+
+  def test_get_root_loads_the_upload_form
+    get "/"
+
+    assert last_response.ok?, "Expected GET / to return 200, got #{last_response.status}"
+
+    body = last_response.body
+    assert_includes body, '<form action="/upload" method="post" enctype="multipart/form-data">'
+    assert_includes body, '<input type="file" id="file" name="file" accept=".adoc,.asciidoc,.txt">'
+    assert_includes body, '<button type="submit">Upload</button>'
+  end
+
+  def test_post_upload_without_file_param_shows_error
+    post "/upload"
+
+    assert last_response.ok?
+    assert_includes last_response.body, "Please select a file to upload."
+  end
+
+  def test_post_upload_with_empty_file_param_shows_error
+    post "/upload", file: ""
+
+    assert last_response.ok?
+    assert_includes last_response.body, "Please select a file to upload."
+  end
+
+  def test_post_upload_with_string_file_param_shows_error
+    post "/upload", file: "not_a_file"
+
+    assert last_response.ok?
+    assert_includes last_response.body, "Please select a file to upload."
+  end
+
+  def test_post_upload_with_valid_file
+    token = nil
+
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "test.adoc")
+      File.write(path, "= Test Document\n\nHello *world*")
+
+      post "/upload", file: Rack::Test::UploadedFile.new(path, "text/plain")
+
+      assert last_response.ok?
+      body = last_response.body
+      assert_includes body, "test.adoc"
+      token = body[%r{/download/([\w-]+)}, 1]
+      refute_nil token, "Expected a download link in the response"
+      assert File.exist?(File.join(PDF_DIR, "#{token}.pdf")), "Expected the PDF to be generated"
+    end
+  ensure
+    FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
+  end
+end
