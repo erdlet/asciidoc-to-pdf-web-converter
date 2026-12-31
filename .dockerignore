@@ -1,0 +1,6 @@
+.git
+.bundle
+.mise.toml
+README.md
+Dockerfile
+.dockerignore
