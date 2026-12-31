@@ -97,3 +97,7 @@ A background thread deletes generated PDFs older than 24 hours from
 `tmp/pdfs/` at boot and then once per day, so files that are never
 downloaded do not accumulate. Fresh uploads are never affected. Runs in
 all environments except test; no configuration needed.
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
