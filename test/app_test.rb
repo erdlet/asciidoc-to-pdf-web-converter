@@ -108,4 +108,21 @@ class AppTest < Minitest::Test
       assert File.exist?(fresh_file), "Expected the fresh PDF to be kept"
     end
   end
+
+  def test_get_privacy_page_declares_storage_and_clearing
+    get "/privacy"
+
+    assert last_response.ok?
+    body = last_response.body
+    assert_includes body, "Data Privacy"
+    assert_includes body, "deleted immediately"
+    assert_includes body, "24 hours"
+  end
+
+  def test_index_links_to_privacy_page
+    get "/"
+
+    assert last_response.ok?
+    assert_includes last_response.body, 'href="/privacy"'
+  end
 end

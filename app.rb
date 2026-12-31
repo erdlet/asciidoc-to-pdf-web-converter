@@ -69,6 +69,11 @@ get "/" do
   erb :index
 end
 
+get "/privacy" do
+  @title = "Data Privacy"
+  erb :privacy
+end
+
 post "/upload" do
   file = params[:file]
   unless file.is_a?(Hash) && file[:tempfile]
