@@ -1,2 +1,12 @@
 <h1><%= @title %></h1>
 <p>Welcome to the AsciiDoc Converter web service.</p>
+
+<% if @error %>
+<p class="error"><%= @error %></p>
+<% end %>
+
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <label for="file">Select an AsciiDoc file:</label>
+  <input type="file" id="file" name="file" accept=".adoc,.asciidoc,.txt">
+  <button type="submit">Upload</button>
+</form>
