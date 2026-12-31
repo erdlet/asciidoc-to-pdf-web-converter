@@ -98,6 +98,16 @@ A background thread deletes generated PDFs older than 24 hours from
 downloaded do not accumulate. Fresh uploads are never affected. Runs in
 all environments except test; no configuration needed.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the test suite on every
+push and pull request. On pushes to `main`, it also builds the Docker
+image and pushes it to the GitHub Container Registry as
+`ghcr.io/<owner>/<repo>:latest` and `:<git-sha>`, authenticated with the
+repository's `GITHUB_TOKEN` — no extra secrets required. The package is
+created private by default; change its visibility in the GitHub package
+settings if it should be public.
+
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
