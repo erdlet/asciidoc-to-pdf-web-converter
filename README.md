@@ -90,3 +90,10 @@ docker run --rm -v "$(pwd):/app" -p 8080:8080 asciidoc-converter-dev
 ```
 
 Then open http://localhost:8080. Edit any file in `views/`, `public/`, or `app.rb` — the server restarts automatically.
+
+## Maintenance
+
+A background thread deletes generated PDFs older than 24 hours from
+`tmp/pdfs/` at boot and then once per day, so files that are never
+downloaded do not accumulate. Fresh uploads are never affected. Runs in
+all environments except test; no configuration needed.

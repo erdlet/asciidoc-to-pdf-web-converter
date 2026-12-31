@@ -28,6 +28,42 @@ class DeleteAfterDownload
   end
 end
 
+# Deletes generated PDFs older than 24 hours from PDF_DIR. Called by the
+# daily background thread below and directly from tests.
+module PdfCleanup
+  MAX_AGE_SECONDS = 86_400
+
+  def self.call(dir: PDF_DIR, max_age: MAX_AGE_SECONDS)
+    deleted = 0
+    now = Time.now
+    Dir.glob(File.join(dir, "*.pdf")).each do |file|
+      next unless now - File.mtime(file) > max_age
+
+      FileUtils.rm_f(file)
+      deleted += 1
+    end
+    deleted
+  end
+end
+
+# Janitor for expired PDFs: runs at boot and then every 24 hours so
+# never-downloaded files do not accumulate. Only files older than 24
+# hours are removed, so fresh uploads are never affected. Not started
+# in the test environment.
+configure :development, :production do
+  Thread.new do
+    loop do
+      begin
+        deleted = PdfCleanup.call
+        puts "[pdf-cleanup] removed #{deleted} expired PDF(s)" if deleted.positive?
+      rescue => e
+        puts "[pdf-cleanup] failed: #{e.message}"
+      end
+      sleep PdfCleanup::MAX_AGE_SECONDS
+    end
+  end
+end
+
 get "/" do
   @title = "AsciiDoc Converter"
   erb :index
