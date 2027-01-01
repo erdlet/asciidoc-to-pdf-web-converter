@@ -13,6 +13,20 @@ mise install
 bundle install
 ```
 
+## Configuration
+
+### `GITHUB_REPO_URL`
+
+Optional URL for the "GitHub" link shown next to "Data Privacy" in the
+footer of every page. The link is rendered only when the variable is set
+to a non-empty value; unset or empty means no link.
+
+- Local runs: export it before starting the server, e.g.
+  `GITHUB_REPO_URL=https://github.com/<owner>/<repo> bundle exec rackup`.
+- Docker/Podman: both images default it to this repository's URL; override
+  at runtime with `-e GITHUB_REPO_URL=https://github.com/<owner>/<repo>`,
+  or set it to an empty value to hide the link.
+
 ## Run on local machine
 
 ```sh

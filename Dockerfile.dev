@@ -10,6 +10,9 @@ RUN bundle install
 
 EXPOSE 8080
 
+# Optional: href for the "GitHub" footer link (rendered only when non-empty).
+ENV GITHUB_REPO_URL="https://github.com/erdlet/asciidoc-to-pdf-web-converter"
+
 # App code is mounted at runtime: -v $(pwd):/app
 # rerun watches for file changes and restarts the server.
 # --background disables the keyboard shortcut thread (no TTY in containers,

@@ -9,6 +9,14 @@
 <body>
   <main>
     <%= yield %>
+    <% unless request.path_info == "/privacy" %>
+    <p>
+      <a href="/privacy">Data Privacy</a>
+      <% unless settings.github_repo_url.to_s.empty? %>
+      · <a href="<%= settings.github_repo_url %>" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <% end %>
+    </p>
+    <% end %>
   </main>
 </body>
 </html>

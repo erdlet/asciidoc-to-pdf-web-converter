@@ -121,6 +121,7 @@ class AppTest < Minitest::Test
     assert_includes body, "Data Privacy"
     assert_includes body, "deleted immediately"
     assert_includes body, "24 hours"
+    refute_includes body, 'href="/privacy"', "Expected no self-link on the privacy page"
   end
 
   def test_index_links_to_privacy_page
@@ -163,5 +164,27 @@ class AppTest < Minitest::Test
     assert_equal 404, last_response.status, "Expected a different IP to be unaffected"
   ensure
     FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
+  end
+
+  def test_github_link_hidden_when_not_configured
+    Sinatra::Application.set :github_repo_url, ""
+
+    get "/"
+
+    assert last_response.ok?
+    refute_includes last_response.body, ">GitHub</a>"
+  end
+
+  def test_github_link_shown_when_configured
+    Sinatra::Application.set :github_repo_url, "https://github.com/example/repo"
+
+    get "/"
+
+    assert last_response.ok?
+    assert_includes last_response.body, 'href="https://github.com/example/repo"'
+    assert_includes last_response.body, 'target="_blank"'
+    assert_includes last_response.body, ">GitHub</a>"
+  ensure
+    Sinatra::Application.set :github_repo_url, ""
   end
 end

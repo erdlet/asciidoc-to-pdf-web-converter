@@ -29,4 +29,8 @@ USER appuser
 
 EXPOSE 8080
 
+# Optional: href for the "GitHub" footer link (rendered only when non-empty).
+# Override at runtime with: -e GITHUB_REPO_URL=https://github.com/<owner>/<repo>
+ENV GITHUB_REPO_URL="https://github.com/erdlet/asciidoc-to-pdf-web-converter"
+
 CMD ["bundle", "exec", "rackup", "--host", "0.0.0.0", "--port", "8080"]
