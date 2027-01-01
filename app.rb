@@ -83,6 +83,22 @@ end
 
 RATE_LIMITER = RateLimiter.new
 
+# Parses the PERMITTED_HOSTS environment variable into a list of allowed
+# hosts for Sinatra's host authorization (DNS rebinding protection).
+module PermittedHosts
+  def self.parse(value)
+    value.to_s.split(",").map(&:strip).reject(&:empty?)
+  end
+end
+
+# Behind a reverse proxy the Host header carries the public domain, which
+# Sinatra's default development allowlist (localhost and IPs only) rejects.
+# PERMITTED_HOSTS is a comma-separated list of allowed hosts — a leading dot
+# permits all subdomains. The list is exact; when unset or empty, Sinatra's
+# environment defaults apply.
+permitted_hosts = PermittedHosts.parse(ENV["PERMITTED_HOSTS"])
+set :host_authorization, { permitted_hosts: permitted_hosts } unless permitted_hosts.empty?
+
 # Janitor for expired PDFs: runs at boot and then every 24 hours so
 # never-downloaded files do not accumulate. Only files older than 24
 # hours are removed, so fresh uploads are never affected. Not started

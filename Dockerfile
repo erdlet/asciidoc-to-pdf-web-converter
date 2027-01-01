@@ -37,4 +37,9 @@ ENV GITHUB_REPO_URL="https://github.com/erdlet/asciidoc-to-pdf-web-converter"
 # legal notice is not mandatory in every country. Rendered only when non-empty.
 ENV LEGAL_NOTICE_URL=""
 
+# Comma-separated list of hosts permitted in the Host header (host authorization
+# against DNS rebinding). Required when running behind a reverse proxy that
+# forwards a public domain; empty means Sinatra's environment defaults apply.
+ENV PERMITTED_HOSTS=""
+
 CMD ["bundle", "exec", "rackup", "--host", "0.0.0.0", "--port", "8080"]

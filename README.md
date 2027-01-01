@@ -34,6 +34,18 @@ Empty by default — a legal notice is not mandatory in every country.
 Rendered only when set to a non-empty value; override at runtime with
 `-e LEGAL_NOTICE_URL=https://example.com/legal-notice`.
 
+### `PERMITTED_HOSTS`
+
+Comma-separated list of hostnames permitted in the `Host` header (Sinatra's
+host authorization against DNS rebinding). Needed when running behind a
+reverse proxy that forwards a public domain — otherwise such requests are
+rejected with 403 "Host not permitted" in development mode. When unset or
+empty, Sinatra's environment defaults apply (localhost and IP addresses in
+development, all hosts otherwise). An entry starting with a dot permits all
+subdomains. The list is exact: unlisted hosts are rejected, so add
+`localhost` too if you need direct local access. Example:
+`PERMITTED_HOSTS=localhost,example.com,.example.org`.
+
 ## Run on local machine
 
 ```sh
