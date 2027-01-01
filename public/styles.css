@@ -27,6 +27,14 @@ h1 {
   margin-top: 0;
 }
 
+a:not(.button) {
+  color: #0066cc;
+}
+
+a:not(.button):visited {
+  color: #0066cc;
+}
+
 form {
   margin-top: 3rem;
   margin-bottom: 3rem;
@@ -92,6 +100,11 @@ pre {
   }
 
   h1 {
+    color: #ffffff;
+  }
+
+  a:not(.button),
+  a:not(.button):visited {
     color: #ffffff;
   }
 
