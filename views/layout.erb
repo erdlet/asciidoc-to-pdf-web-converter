@@ -15,6 +15,9 @@
       <% unless settings.github_repo_url.to_s.empty? %>
       · <a href="<%= settings.github_repo_url %>" target="_blank" rel="noopener noreferrer">GitHub</a>
       <% end %>
+      <% unless settings.legal_notice_url.to_s.empty? %>
+      · <a href="<%= settings.legal_notice_url %>">Legal notice</a>
+      <% end %>
     </p>
     <% end %>
   </main>

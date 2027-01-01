@@ -33,4 +33,8 @@ EXPOSE 8080
 # Override at runtime with: -e GITHUB_REPO_URL=https://github.com/<owner>/<repo>
 ENV GITHUB_REPO_URL="https://github.com/erdlet/asciidoc-to-pdf-web-converter"
 
+# Optional: href for the "Legal notice" footer link; empty by default since a
+# legal notice is not mandatory in every country. Rendered only when non-empty.
+ENV LEGAL_NOTICE_URL=""
+
 CMD ["bundle", "exec", "rackup", "--host", "0.0.0.0", "--port", "8080"]

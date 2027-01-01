@@ -8,6 +8,8 @@ set :views, File.join(settings.root, "views")
 set :public_folder, File.join(settings.root, "public")
 # Optional footer link to the project's GitHub repository (rendered only when set).
 set :github_repo_url, ENV["GITHUB_REPO_URL"]
+# Optional footer link to the legal notice; empty by default.
+set :legal_notice_url, ENV["LEGAL_NOTICE_URL"]
 
 PDF_DIR = File.join(settings.root, "tmp", "pdfs")
 FileUtils.mkdir_p(PDF_DIR)

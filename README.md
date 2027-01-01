@@ -27,6 +27,13 @@ to a non-empty value; unset or empty means no link.
   at runtime with `-e GITHUB_REPO_URL=https://github.com/<owner>/<repo>`,
   or set it to an empty value to hide the link.
 
+### `LEGAL_NOTICE_URL`
+
+Optional URL for the "Legal notice" link shown in the footer.
+Empty by default — a legal notice is not mandatory in every country.
+Rendered only when set to a non-empty value; override at runtime with
+`-e LEGAL_NOTICE_URL=https://example.com/legal-notice`.
+
 ## Run on local machine
 
 ```sh

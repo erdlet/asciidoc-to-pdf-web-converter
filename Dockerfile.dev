@@ -13,6 +13,9 @@ EXPOSE 8080
 # Optional: href for the "GitHub" footer link (rendered only when non-empty).
 ENV GITHUB_REPO_URL="https://github.com/erdlet/asciidoc-to-pdf-web-converter"
 
+# Optional: href for the "Legal notice" footer link; empty by default (see Dockerfile).
+ENV LEGAL_NOTICE_URL=""
+
 # App code is mounted at runtime: -v $(pwd):/app
 # rerun watches for file changes and restarts the server.
 # --background disables the keyboard shortcut thread (no TTY in containers,

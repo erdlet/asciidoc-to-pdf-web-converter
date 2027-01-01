@@ -187,4 +187,25 @@ class AppTest < Minitest::Test
   ensure
     Sinatra::Application.set :github_repo_url, ""
   end
+
+  def test_legal_notice_link_hidden_when_not_configured
+    Sinatra::Application.set :legal_notice_url, ""
+
+    get "/"
+
+    assert last_response.ok?
+    refute_includes last_response.body, ">Legal notice</a>"
+  end
+
+  def test_legal_notice_link_shown_when_configured
+    Sinatra::Application.set :legal_notice_url, "https://example.com/legal-notice"
+
+    get "/"
+
+    assert last_response.ok?
+    assert_includes last_response.body, 'href="https://example.com/legal-notice"'
+    assert_includes last_response.body, ">Legal notice</a>"
+  ensure
+    Sinatra::Application.set :legal_notice_url, ""
+  end
 end
