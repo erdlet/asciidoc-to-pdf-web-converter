@@ -64,7 +64,7 @@ before "/download/:token" do
 end
 
 get "/" do
-  @title = "AsciiDoc Converter"
+  @title = "AsciiDoc to PDF Converter"
   erb :index
 end
 
