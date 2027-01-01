@@ -10,6 +10,7 @@ RUN bundle config set --local without 'development test' && \
 
 # Copy application code
 COPY config.ru app.rb ./
+COPY lib ./lib
 COPY views ./views
 COPY public ./public
 

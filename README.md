@@ -64,11 +64,16 @@ bundle exec rerun rackup
 
 ## Tests
 
-Run the test suite (minitest + rack-test):
+Run the whole test suite (minitest + rack-test):
 
 ```sh
-bundle exec ruby test/app_test.rb
+bundle exec ruby test/all.rb
 ```
+
+Each test file also runs standalone, e.g. `bundle exec ruby test/app_test.rb`.
+Route tests live in `test/app_test.rb`; the classes in `lib/` have their own
+test files (`rate_limiter_test.rb`, `pdf_cleanup_test.rb`,
+`permitted_hosts_test.rb`).
 
 ## Docker
 
@@ -122,7 +127,7 @@ docker build -f Dockerfile.dev -t asciidoc-converter-dev .
 docker run --rm -v "$(pwd):/app" -p 8080:8080 asciidoc-converter-dev
 ```
 
-Then open http://localhost:8080. Edit any file in `views/`, `public/`, or `app.rb` — the server restarts automatically.
+Then open http://localhost:8080. Edit any file in `views/`, `public/`, `lib/`, or `app.rb` — the server restarts automatically.
 
 ## Maintenance
 

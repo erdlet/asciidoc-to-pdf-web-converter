@@ -18,7 +18,7 @@ jobs:
           ruby-version: '4.0.6'
           bundler-cache: true
       - name: Run tests
-        run: bundle exec ruby test/app_test.rb
+        run: bundle exec ruby test/all.rb
 
   docker:
     needs: test

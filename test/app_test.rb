@@ -1,8 +1,4 @@
-ENV["RACK_ENV"] = "test"
-
-require "minitest/autorun"
-require "rack/test"
-require "tmpdir"
+require_relative "test_helper"
 require_relative "../app"
 
 class AppTest < Minitest::Test
@@ -96,23 +92,6 @@ class AppTest < Minitest::Test
     FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
   end
 
-  def test_pdf_cleanup_removes_only_expired_files
-    Dir.mktmpdir do |dir|
-      old_file = File.join(dir, "old.pdf")
-      fresh_file = File.join(dir, "fresh.pdf")
-      File.write(old_file, "old")
-      File.write(fresh_file, "fresh")
-      two_days_ago = Time.now - 2 * 86_400
-      File.utime(two_days_ago, two_days_ago, old_file)
-
-      deleted = PdfCleanup.call(dir: dir)
-
-      assert_equal 1, deleted
-      refute File.exist?(old_file), "Expected the expired PDF to be deleted"
-      assert File.exist?(fresh_file), "Expected the fresh PDF to be kept"
-    end
-  end
-
   def test_get_privacy_page_declares_storage_and_clearing
     get "/privacy"
 
@@ -129,14 +108,6 @@ class AppTest < Minitest::Test
 
     assert last_response.ok?
     assert_includes last_response.body, 'href="/privacy"'
-  end
-
-  def test_rate_limiter_denies_eleventh_hit_per_ip
-    limiter = RateLimiter.new
-
-    10.times { assert limiter.allow?("192.0.2.1") }
-    refute limiter.allow?("192.0.2.1"), "Expected the 11th hit within an hour to be denied"
-    assert limiter.allow?("192.0.2.2"), "Expected a different IP to be unaffected"
   end
 
   def test_uploads_and_downloads_share_one_rate_limit
@@ -207,37 +178,5 @@ class AppTest < Minitest::Test
     assert_includes last_response.body, ">Legal notice</a>"
   ensure
     Sinatra::Application.set :legal_notice_url, ""
-  end
-
-  def test_permitted_hosts_parse
-    assert_equal [], PermittedHosts.parse(nil)
-    assert_equal [], PermittedHosts.parse("")
-    assert_equal ["example.com"], PermittedHosts.parse("example.com")
-    assert_equal ["a.com", "b.com"], PermittedHosts.parse(" a.com , b.com,,")
-  end
-
-  def test_permitted_hosts_env_configures_host_authorization
-    # Boots a fresh app process with PERMITTED_HOSTS set, since Sinatra
-    # builds the middleware stack once at boot — mutating the setting in
-    # this process would not rebuild it.
-    script = <<~'RUBY'
-      require "./app"
-      require "rack/test"
-      session = Rack::Test::Session.new(Rack::MockSession.new(Sinatra::Application))
-      session.get("/", {}, { "HTTP_HOST" => "example.com" })
-      print "listed=#{session.last_response.status} "
-      session.get("/", {}, { "HTTP_HOST" => "unlisted.example.org" })
-      print "unlisted=#{session.last_response.status}"
-    RUBY
-
-    output = IO.popen(
-      { "PERMITTED_HOSTS" => "example.com" },
-      ["bundle", "exec", "ruby", "-e", script],
-      chdir: File.expand_path("..", __dir__),
-      &:read
-    )
-
-    assert_includes output, "listed=200"
-    assert_includes output, "unlisted=403"
   end
 end

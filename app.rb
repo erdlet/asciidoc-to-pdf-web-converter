@@ -3,6 +3,11 @@ require "asciidoctor-pdf"
 require "securerandom"
 require "fileutils"
 
+require_relative "lib/delete_after_download"
+require_relative "lib/pdf_cleanup"
+require_relative "lib/rate_limiter"
+require_relative "lib/permitted_hosts"
+
 set :root, File.dirname(__FILE__)
 set :views, File.join(settings.root, "views")
 set :public_folder, File.join(settings.root, "public")
@@ -14,82 +19,7 @@ set :legal_notice_url, ENV["LEGAL_NOTICE_URL"]
 PDF_DIR = File.join(settings.root, "tmp", "pdfs")
 FileUtils.mkdir_p(PDF_DIR)
 
-# Streams a file as the response body and deletes it from disk once the
-# download completed. If streaming aborts (e.g. client disconnects), the
-# file is kept so the download can be retried.
-class DeleteAfterDownload
-  def initialize(path)
-    @path = path
-  end
-
-  def each
-    File.open(@path, "rb") do |file|
-      while (chunk = file.read(16 * 1024))
-        yield chunk
-      end
-    end
-    FileUtils.rm_f(@path)
-  end
-end
-
-# Deletes generated PDFs older than 24 hours from PDF_DIR. Called by the
-# daily background thread below and directly from tests.
-module PdfCleanup
-  MAX_AGE_SECONDS = 86_400
-
-  def self.call(dir: PDF_DIR, max_age: MAX_AGE_SECONDS)
-    deleted = 0
-    now = Time.now
-    Dir.glob(File.join(dir, "*.pdf")).each do |file|
-      next unless now - File.mtime(file) > max_age
-
-      FileUtils.rm_f(file)
-      deleted += 1
-    end
-    deleted
-  end
-end
-
-# In-memory rate limiter: per IP, at most 10 upload/download requests
-# per hour (sliding window), shared across both endpoints. State is
-# process-local and resets on restart.
-class RateLimiter
-  LIMIT = 10
-  WINDOW_SECONDS = 3600
-
-  def initialize
-    @hits = Hash.new { |h, ip| h[ip] = [] }
-    @mutex = Mutex.new
-  end
-
-  # Records a hit for the IP; returns false once the limit is reached.
-  def allow?(ip)
-    @mutex.synchronize do
-      now = Time.now
-      hits = @hits[ip]
-      hits.reject! { |t| now - t >= WINDOW_SECONDS }
-      return false if hits.length >= LIMIT
-
-      hits << now
-      true
-    end
-  end
-
-  # Clears all counters (used by tests).
-  def reset!
-    @mutex.synchronize { @hits.clear }
-  end
-end
-
 RATE_LIMITER = RateLimiter.new
-
-# Parses the PERMITTED_HOSTS environment variable into a list of allowed
-# hosts for Sinatra's host authorization (DNS rebinding protection).
-module PermittedHosts
-  def self.parse(value)
-    value.to_s.split(",").map(&:strip).reject(&:empty?)
-  end
-end
 
 # Behind a reverse proxy the Host header carries the public domain, which
 # Sinatra's default development allowlist (localhost and IPs only) rejects.
@@ -107,7 +37,7 @@ configure :development, :production do
   Thread.new do
     loop do
       begin
-        deleted = PdfCleanup.call
+        deleted = PdfCleanup.call(dir: PDF_DIR)
         puts "[pdf-cleanup] removed #{deleted} expired PDF(s)" if deleted.positive?
       rescue => e
         puts "[pdf-cleanup] failed: #{e.message}"
