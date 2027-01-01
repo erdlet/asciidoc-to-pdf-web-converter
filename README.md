@@ -98,6 +98,13 @@ A background thread deletes generated PDFs older than 24 hours from
 downloaded do not accumulate. Fresh uploads are never affected. Runs in
 all environments except test; no configuration needed.
 
+## Rate limiting
+
+Each IP address can perform at most 10 uploads and downloads per hour
+(shared budget, sliding window); exceeding the limit returns HTTP 429.
+Counters are held in memory and reset on restart. Clients behind a
+proxy are only distinguished when it sets `X-Forwarded-For`.
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the test suite on every

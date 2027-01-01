@@ -19,6 +19,9 @@
   <li><strong>Aborted downloads:</strong> the file is kept so the download can be retried and is removed by the same automatic cleanup.</li>
 </ul>
 
+<h2>Rate limiting</h2>
+<p>To prevent abuse, each IP address can perform at most 10 uploads and downloads per hour (shared budget). IP addresses are counted in memory only, for up to one hour, and are never written to disk; the counters reset when the server restarts.</p>
+
 <h2>Cookies and logs</h2>
 <p>No cookies, accounts, or analytics are used. The server writes standard request logs, including requested URLs, to its console output.</p>
 

@@ -12,6 +12,10 @@ class AppTest < Minitest::Test
     Sinatra::Application
   end
 
+  def setup
+    RATE_LIMITER.reset!
+  end
+
   def test_get_root_loads_the_upload_form
     get "/"
 
@@ -124,5 +128,40 @@ class AppTest < Minitest::Test
 
     assert last_response.ok?
     assert_includes last_response.body, 'href="/privacy"'
+  end
+
+  def test_rate_limiter_denies_eleventh_hit_per_ip
+    limiter = RateLimiter.new
+
+    10.times { assert limiter.allow?("192.0.2.1") }
+    refute limiter.allow?("192.0.2.1"), "Expected the 11th hit within an hour to be denied"
+    assert limiter.allow?("192.0.2.2"), "Expected a different IP to be unaffected"
+  end
+
+  def test_uploads_and_downloads_share_one_rate_limit
+    token = nil
+
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "test.adoc")
+      File.write(path, "= Test Document\n\nHello *world*")
+      post "/upload", file: Rack::Test::UploadedFile.new(path, "text/plain")
+      token = last_response.body[%r{/download/([\w-]+)}, 1]
+      refute_nil token, "Expected a download link in the response"
+    end
+
+    get "/download/#{token}"
+    assert last_response.ok?
+
+    8.times { get "/download/#{token}" }
+    assert_equal 404, last_response.status
+
+    get "/download/#{token}"
+    assert_equal 429, last_response.status
+    assert_includes last_response.body, "Rate limit exceeded"
+
+    get "/download/#{token}", {}, { "REMOTE_ADDR" => "203.0.113.9" }
+    assert_equal 404, last_response.status, "Expected a different IP to be unaffected"
+  ensure
+    FileUtils.rm_f(File.join(PDF_DIR, "#{token}.pdf")) if token
   end
 end

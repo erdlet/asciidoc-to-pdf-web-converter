@@ -46,6 +46,39 @@ module PdfCleanup
   end
 end
 
+# In-memory rate limiter: per IP, at most 10 upload/download requests
+# per hour (sliding window), shared across both endpoints. State is
+# process-local and resets on restart.
+class RateLimiter
+  LIMIT = 10
+  WINDOW_SECONDS = 3600
+
+  def initialize
+    @hits = Hash.new { |h, ip| h[ip] = [] }
+    @mutex = Mutex.new
+  end
+
+  # Records a hit for the IP; returns false once the limit is reached.
+  def allow?(ip)
+    @mutex.synchronize do
+      now = Time.now
+      hits = @hits[ip]
+      hits.reject! { |t| now - t >= WINDOW_SECONDS }
+      return false if hits.length >= LIMIT
+
+      hits << now
+      true
+    end
+  end
+
+  # Clears all counters (used by tests).
+  def reset!
+    @mutex.synchronize { @hits.clear }
+  end
+end
+
+RATE_LIMITER = RateLimiter.new
+
 # Janitor for expired PDFs: runs at boot and then every 24 hours so
 # never-downloaded files do not accumulate. Only files older than 24
 # hours are removed, so fresh uploads are never affected. Not started
@@ -62,6 +95,22 @@ configure :development, :production do
       sleep PdfCleanup::MAX_AGE_SECONDS
     end
   end
+end
+
+helpers do
+  def check_rate_limit!
+    return if RATE_LIMITER.allow?(request.ip)
+
+    halt 429, "Rate limit exceeded: at most #{RateLimiter::LIMIT} uploads and downloads per hour per IP. Please try again later.\n"
+  end
+end
+
+before "/upload" do
+  check_rate_limit!
+end
+
+before "/download/:token" do
+  check_rate_limit!
 end
 
 get "/" do
